@@ -22,25 +22,41 @@ make by hand, using git, after reading the printed score. See program.md.
 import time
 
 import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import OneHotEncoder
 
 import prepare
 from config import TARGET_COLUMN
 
 
-# ============================================================
-# STARTER BASELINE — intentionally naive. Improve this function.
-# ============================================================
 def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
-    # naive baseline: always predict the mean of the training target,
-    # ignoring every feature. This is what R^2 = 0 looks like.
-    mean_target = train_df[TARGET_COLUMN].mean()
-    return [mean_target] * len(test_features_df)
+    target = train_df[TARGET_COLUMN]
+    features = train_df.drop(columns=[TARGET_COLUMN])
+
+    categorical_cols = features.select_dtypes(include=["object"]).columns.tolist()
+    numeric_cols = features.select_dtypes(exclude=["object"]).columns.tolist()
+
+    ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+    ohe.fit(features[categorical_cols])
+
+    X_train_ohe = ohe.transform(features[categorical_cols])
+    X_test_ohe = ohe.transform(test_features_df[categorical_cols])
+
+    X_train = pd.concat([
+        features[numeric_cols].reset_index(drop=True),
+        pd.DataFrame(X_train_ohe, columns=ohe.get_feature_names_out(categorical_cols))
+    ], axis=1)
+
+    X_test = pd.concat([
+        test_features_df[numeric_cols].reset_index(drop=True),
+        pd.DataFrame(X_test_ohe, columns=ohe.get_feature_names_out(categorical_cols))
+    ], axis=1)
+
+    model = LinearRegression()
+    model.fit(X_train, target)
+    return model.predict(X_test)
 
 
-# ============================================================
-# Do not edit below this line. This just runs the experiment once and
-# prints the result -- it does not decide whether to keep it.
-# ============================================================
 if __name__ == "__main__":
     t0 = time.perf_counter()
     result = prepare.evaluate(train_and_predict)
