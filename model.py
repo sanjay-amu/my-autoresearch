@@ -21,6 +21,7 @@ make by hand, using git, after reading the printed score. See program.md.
 
 import time
 
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.preprocessing import OneHotEncoder
@@ -34,6 +35,23 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
     features = train_df.drop(columns=[TARGET_COLUMN])
 
     categorical_cols = features.select_dtypes(include=["object"]).columns.tolist()
+    numeric_cols = features.select_dtypes(exclude=["object"]).columns.tolist()
+
+    # Feature engineering
+    for df in [features, test_features_df]:
+        if "bmi" in df.columns and "smoker" in df.columns:
+            smoker_ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
+            smoker_ohe.fit(train_df[["smoker"]])
+            smoker_names = smoker_ohe.get_feature_names_out(["smoker"])
+            smoker_idx = list(smoker_names).index("smoker_yes")
+
+            sm_train = smoker_ohe.transform(df[["smoker"]])[:, smoker_idx]
+            df["bmi_x_smoker"] = df["bmi"].values * sm_train
+            df["bmi_x_children"] = df["bmi"].values * df["children"].values
+
+        if "age" in df.columns and "bmi" in df.columns:
+            df["age_x_bmi"] = df["age"].values * df["bmi"].values
+
     numeric_cols = features.select_dtypes(exclude=["object"]).columns.tolist()
 
     ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
