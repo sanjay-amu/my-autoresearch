@@ -37,7 +37,7 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
     categorical_cols = features.select_dtypes(include=["object"]).columns.tolist()
     numeric_cols = features.select_dtypes(exclude=["object"]).columns.tolist()
 
-    # Feature engineering
+    # Feature engineering - same as exp7 (best)
     for df in [features, test_features_df]:
         if "bmi" in df.columns and "smoker" in df.columns:
             smoker_ohe = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
@@ -45,8 +45,8 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
             smoker_names = smoker_ohe.get_feature_names_out(["smoker"])
             smoker_idx = list(smoker_names).index("smoker_yes")
 
-            sm_train = smoker_ohe.transform(df[["smoker"]])[:, smoker_idx]
-            df["bmi_x_smoker"] = df["bmi"].values * sm_train
+            sm = smoker_ohe.transform(df[["smoker"]])[:, smoker_idx]
+            df["bmi_x_smoker"] = df["bmi"].values * sm
             df["bmi_x_children"] = df["bmi"].values * df["children"].values
 
         if "age" in df.columns and "bmi" in df.columns:
@@ -70,7 +70,14 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
         pd.DataFrame(X_test_ohe, columns=ohe.get_feature_names_out(categorical_cols))
     ], axis=1)
 
-    model = GradientBoostingRegressor(n_estimators=100, random_state=42)
+    model = GradientBoostingRegressor(
+        n_estimators=100,
+        learning_rate=0.1,
+        max_depth=3,
+        subsample=0.9,
+        min_samples_split=5,
+        random_state=42
+    )
     model.fit(X_train, target)
     return model.predict(X_test)
 
