@@ -71,8 +71,8 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
     ], axis=1)
 
     model = GradientBoostingRegressor(
-        n_estimators=100,
-        learning_rate=0.1,
+        n_estimators=150,
+        learning_rate=0.08,
         max_depth=3,
         subsample=0.9,
         min_samples_split=5,
