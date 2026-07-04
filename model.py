@@ -22,7 +22,7 @@ make by hand, using git, after reading the printed score. See program.md.
 import time
 
 import pandas as pd
-from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.preprocessing import OneHotEncoder
 
 import prepare
@@ -52,7 +52,7 @@ def train_and_predict(train_df: pd.DataFrame, test_features_df: pd.DataFrame):
         pd.DataFrame(X_test_ohe, columns=ohe.get_feature_names_out(categorical_cols))
     ], axis=1)
 
-    model = LinearRegression()
+    model = GradientBoostingRegressor(n_estimators=100, random_state=42)
     model.fit(X_train, target)
     return model.predict(X_test)
 
