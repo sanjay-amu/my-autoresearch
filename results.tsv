@@ -1,0 +1,26 @@
+commit	r2	runtime_seconds	status	description
+aabd224	-0.000900	0.00	keep	baseline (predict the mean)
+f87efa0	0.783600	0.04	keep	linear regression, one-hot encode categoricals
+(no)	0.783600	0.04	discard	ridge regression with StandardScaler
+4d95924	0.879500	0.13	keep	GradientBoostingRegressor with one-hot encoding
+(no)	0.863500	0.24	discard	RandomForestRegressor with one-hot encoding
+(no)	0.875600	0.19	discard	feature engineering (age^2, bmi^2, bmi*age, smoker interactions)
+(no)	0.846800	0.63	discard	GBR tuned: 500 est, lr=0.05, depth=4, subsample=0.8
+(no)	0.871600	0.10	discard	HistGBR with OrdinalEncoder, 500 iters
+72f9243	0.882300	0.17	keep	GBR + BMI*smoker, BMI*children, age*bmi interactions
+(no)	0.863300	0.23	discard	more features + GBR 300 est, depth=3
+(no)	0.873400	0.23	discard	GBR 200 est, subsample=0.8
+(no)	0.869400	0.09	discard	HistGBR native categorical, 300 iters
+(no)	0.876300	0.33	discard	RF 500 trees, depth=8, leaf=5 with interaction features
+(no)	0.863700	0.08	discard	Lasso + poly interactions degree=2
+(no)	0.881200	0.45	discard	VotingRegressor GBR+RF ensemble
+(no)	0.881300	0.18	discard	GBR + age groups + age*smoker interaction
+(no)	0.878300	0.17	discard	GBR 150 est, min_leaf=10
+(no)	0.867200	0.18	discard	GBR depth=4 + bmi_sq, age_sq, age_x_bmi, age_x_smoker
+(no)	0.868300	0.19	discard	GBR depth=5 with exp7 features
+(no)	-0.017000	0.52	discard	SVR RBF C=10 with scaled features
+cbd9e87	0.884500	0.17	keep	GBR subsample=0.9, min_split=5 + interaction features
+(no)	0.877100	0.18	discard	GBR subsample=0.85, min_leaf=8 + interaction features
+d917aab	0.885700	0.20	keep	GBR lr=0.08, n_estimators=150, subsample=0.9, min_split=5
+(no)	0.881800	0.36	discard	GBR lr=0.05, n_estimators=300, subsample=0.9, min_split=5
+(no)	0.881500	0.24	discard	GBR lr=0.08, n_estimators=200, subsample=0.9, min_split=8
